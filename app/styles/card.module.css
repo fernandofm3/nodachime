@@ -1,0 +1,14 @@
+.my_card {
+    text-decoration: none;
+    transition: 500ms;
+}
+
+.my_card:hover {
+    opacity: 0.7;
+}
+
+@media screen and (max-width: 768px) {
+    .my_card:hover {
+        border: 1px solid #f6f6f6;
+    }
+}
