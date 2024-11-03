@@ -37,9 +37,11 @@ const Header = () => {
                 setCategories(sortedCategories);
                 setFilteredCategories(sortedCategories); // Inicialmente mostra todas as categorias
 
-                setTimeout(() => {
-                    setIsLoading(false);
-                }, 1000);
+                // setTimeout(() => {
+                //     setIsLoading(false);
+                // }, 1000);
+
+                setIsLoading(false);
             } catch (error) {
                 console.error("Erro ao buscar categorias:", error);
             }

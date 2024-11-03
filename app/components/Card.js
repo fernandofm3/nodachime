@@ -86,7 +86,7 @@ const Card = (props) => {
                                         {averageRating}
                                     </span>
                                     <small className="text-white-50 text-capitalize">
-                                        &nbsp;&nbsp;{"|"}&nbsp;&nbsp;
+                                        &nbsp;&nbsp;
                                         {subType}
                                         &nbsp;&nbsp;
                                         {episodeCount}
