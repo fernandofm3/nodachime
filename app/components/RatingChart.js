@@ -72,8 +72,7 @@ const RatingChart = ({ ratingFrequencies }) => {
     };
 
     return (
-        // <div className="border border-info-subtle rounded p-3">
-        <div className="">
+        <div className="bg-dark rounded p-3">
             <h4>User Ratings</h4>
             <p className="text-white-50">
                 This chart shows how many users voted for each rating from 1 to

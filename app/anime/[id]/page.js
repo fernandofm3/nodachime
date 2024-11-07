@@ -2,10 +2,73 @@ import Header from "../../components/Header";
 import CoverImage from "../../components/CoverImage";
 import PosterImage from "../../components/PosterImage";
 import RatingChart from "../../components/RatingChart";
+import Card from "../../components/Card";
 import styles from "../../styles/anime.module.css";
 
 // Função de delay
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+//######################################################################################
+// Função para buscar todos os media-relationships considerando paginação
+const fetchMediaRelationships = async (animeId) => {
+    let relationships = [];
+    let nextPageUrl = `https://kitsu.io/api/edge/anime/${animeId}/media-relationships?page[size]=20`;
+
+    while (nextPageUrl) {
+        const response = await fetch(nextPageUrl);
+        const { data, links } = await response.json();
+
+        relationships = relationships.concat(data);
+
+        // Atualiza nextPageUrl para o próximo link ou null, finalizando o loop se não houver próximo
+        nextPageUrl = links.next || null;
+    }
+
+    return relationships;
+};
+
+// Função para buscar o destino de cada media-relationship (anime ou mangá relacionado)
+const fetchDestinationDetails = async (relationshipId) => {
+    const response = await fetch(
+        `https://kitsu.io/api/edge/media-relationships/${relationshipId}/relationships/destination`
+    );
+    const { data } = await response.json();
+
+    return data; // Retorna o objeto com `type` e `id` do destino
+};
+
+// Função principal para buscar e processar todos os dados da franquia
+const fetchFranchise = async (animeId) => {
+    // Passo 1: Busca todos os media-relationships
+    const relationships = await fetchMediaRelationships(animeId);
+
+    // Passo 2: Busca os detalhes de cada destino dos relationships
+    const franchiseDetails = await Promise.all(
+        relationships.map(async (relationship) => {
+            const destination = await fetchDestinationDetails(relationship.id);
+            if (destination.type === "anime") {
+                // Filtra apenas animes, se necessário
+                // Passo 3: Busca os detalhes do anime relacionado
+                const animeResponse = await fetch(
+                    `https://kitsu.io/api/edge/anime/${destination.id}`
+                );
+                const { data } = await animeResponse.json();
+
+                return data;
+
+                // return {
+                //     title: data.attributes.canonicalTitle,
+                // };
+            }
+            return null;
+        })
+    );
+
+    // Remove valores nulos (que podem ser mangás ou tipos não desejados)
+    return franchiseDetails.filter(Boolean);
+};
+
+//######################################################################################
 
 export default async function AnimeDetails({ params }) {
     // Simulando um atraso de 10 segundos
@@ -13,9 +76,18 @@ export default async function AnimeDetails({ params }) {
 
     const { id } = params;
 
-    // Fetch de dados no lado do servidor
+    // Fetch de dados no lado do servidor - informações da franquia do anime
+    const franchise = await fetchFranchise(id);
+
+    // Fetch de dados no lado do servidor - informações do Anime
     const response = await fetch(`https://kitsu.io/api/edge/anime/${id}`);
     const { data: details } = await response.json(); // Desestruturando para pegar o array de animes
+
+    // Fetch de dados no lado do servidor - Genres
+    const responseGenres = await fetch(
+        `https://kitsu.io/api/edge/anime/${id}/genres`
+    );
+    const { data: genres } = await responseGenres.json(); // Desestruturando para pegar o array de animes
 
     //Outras informações
     const title = details.attributes?.canonicalTitle;
@@ -132,7 +204,7 @@ export default async function AnimeDetails({ params }) {
                                     {startDate} {endDate}
                                 </p>
 
-                                <p className="m-0">
+                                <p className="m-0 fs-5">
                                     Status &nbsp;&nbsp;
                                     <span
                                         className={
@@ -145,149 +217,299 @@ export default async function AnimeDetails({ params }) {
                                     </span>
                                 </p>
                             </div>
-                            <div className="mb-5">
-                                <h6 className="text-warning">
-                                    Titles in different languages
-                                </h6>
-                                <ul className="list-group text-white-50">
-                                    {Object.entries(titles).map(
-                                        ([lang, title]) => (
-                                            <li
-                                                style={{
-                                                    listStyleType: "none",
-                                                }}
-                                                key={lang}
-                                            >
-                                                <strong>{lang}:</strong>{" "}
-                                                &nbsp;&nbsp;{title}
-                                            </li>
-                                        )
-                                    )}
-                                </ul>
-                            </div>
                         </div>
                     </div>
                     <div className="col-md-8">
-                        <h1 className={`${styles.h1_title} mb-4`}>{title}</h1>
+                        <ul
+                            className="nav nav-underline mb-4"
+                            id="myTab"
+                            role="tablist"
+                        >
+                            <li className="nav-item" role="presentation">
+                                <button
+                                    className={`nav-link pb-3 active ${styles.link_nav_information_anime}`}
+                                    id="informations-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#informations-tab-pane"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="informations-tab-pane"
+                                    aria-selected="true"
+                                >
+                                    Main
+                                </button>
+                            </li>
+                            <li className="nav-item" role="presentation">
+                                <button
+                                    className={`nav-link pb-3 ${styles.link_nav_information_anime}`}
+                                    id="dashbord-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#dashbord-tab-pane"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="dashbord-tab-pane"
+                                    aria-selected="false"
+                                >
+                                    Dashbord
+                                </button>
+                            </li>
+                            <li className="nav-item" role="presentation">
+                                <button
+                                    className={`nav-link pb-3 ${styles.link_nav_information_anime}`}
+                                    id="franchise-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#franchise-tab-pane"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="franchise-tab-pane"
+                                    aria-selected="false"
+                                >
+                                    Franchise
+                                </button>
+                            </li>
+                        </ul>
 
-                        <div className="d-flex justify-content-between align-items-end mb-3">
-                            <p className="p-0 m-0">
-                                <span className={averageRatingColor}>
-                                    <i className="bi bi-star-fill"></i>
-                                    &nbsp;
-                                    {averageRating}
-                                </span>
-                                <small className="text-white-50 text-capitalize fs-6">
-                                    {subType}
-                                    {episodeCount}
-                                    {episodeLength}
-                                </small>
-                            </p>
-                        </div>
+                        <div className="tab-content" id="myTabContent">
+                            <div
+                                className="tab-pane fade show active"
+                                id="informations-tab-pane"
+                                role="tabpanel"
+                                aria-labelledby="informations-tab"
+                                tabIndex="0"
+                            >
+                                <h1 className={`${styles.h1_title} mb-2`}>
+                                    {title}
+                                </h1>
 
-                        <div className="mb-4">
-                            <span className={ageRatingColor}>{ageRating}</span>{" "}
-                            <span className="ms-2 text-white-50">
-                                {ageRatingGuide}
-                            </span>
-                        </div>
-
-                        <div className="">
-                            <p className={`${styles.synopsis} fs-5 mb-4`}>
-                                {synopsis}
-                            </p>
-                        </div>
-
-                        {youtubeVideoId && (
-                            <div className="ratio ratio-16x9 mb-5">
-                                <iframe
-                                    src={`https://www.youtube.com/embed/${youtubeVideoId}`}
-                                    title="YouTube video"
-                                    allowfullscreen
-                                ></iframe>
-                            </div>
-                        )}
-
-                        {/* <hr class="border border-danger border-2 opacity-50 mb-5" /> */}
-
-                        <div className="row row-cols-1 row-cols-md-1 row-cols-lg-2 g-4 mb-5">
-                            {userCount !== undefined && userCount !== null && (
-                                <div className="col">
-                                    <div className="card text-bg-dark opacity-75">
-                                        <div className="card-header text-center">
-                                            <h6 className="m-0">
-                                                <i className="bi bi-people-fill"></i>
-                                                &nbsp; Following
-                                            </h6>
-                                        </div>
-                                        <div className="card-body text-center">
-                                            <p className="card-text fs-1">
-                                                <b>{userCount}</b>
-                                            </p>
-                                        </div>
-                                    </div>
+                                <div className="mb-3">
+                                    {/* <h3 className="text-warning">
+                                        Titles in different languages
+                                    </h3> */}
+                                    <ul className="list-group text-white-50">
+                                        {Object.entries(titles).map(
+                                            ([lang, title]) => (
+                                                <li
+                                                    style={{
+                                                        listStyleType: "none",
+                                                    }}
+                                                    key={lang}
+                                                >
+                                                    <strong>{lang}:</strong>{" "}
+                                                    &nbsp;&nbsp;{title}
+                                                </li>
+                                            )
+                                        )}
+                                    </ul>
                                 </div>
-                            )}
 
-                            {favoritesCount !== undefined &&
-                                favoritesCount !== null && (
-                                    <div className="col">
-                                        <div className="card text-bg-dark opacity-75">
-                                            <div className="card-header text-center">
-                                                <h6 className="m-0">
-                                                    <i className="bi bi-person-heart"></i>
-                                                    &nbsp; Favorite
-                                                </h6>
-                                            </div>
-                                            <div className="card-body text-center">
-                                                <p className="card-text fs-1">
-                                                    <b>{favoritesCount}</b>
-                                                </p>
-                                            </div>
-                                        </div>
+                                {genres.length > 0 && (
+                                    <div className="mb-3">
+                                        {/* <h3 className="mb-3">Genres</h3> */}
+                                        {genres.length > 0 &&
+                                            genres.map((genre) => {
+                                                return (
+                                                    <span
+                                                        className="badge text-bg-secondary me-2 mb-2"
+                                                        key={genre.id}
+                                                    >
+                                                        {genre.attributes.name}
+                                                    </span>
+                                                );
+                                            })}
                                     </div>
                                 )}
 
-                            {popularityRank !== undefined &&
-                                popularityRank !== null && (
-                                    <div className="col">
-                                        <div className="card text-bg-dark opacity-75">
-                                            <div className="card-header text-center">
-                                                <h6 className="m-0">
-                                                    <i className="bi bi-stars"></i>
-                                                    &nbsp; Popularity Ranking
-                                                </h6>
-                                            </div>
-                                            <div className="card-body text-center">
-                                                <p className="card-text fs-1">
-                                                    <b>{popularityRank}</b>
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
+                                <div className="d-flex justify-content-between align-items-end mb-3">
+                                    <p className="p-0 m-0">
+                                        <span className={averageRatingColor}>
+                                            <i className="bi bi-star-fill"></i>
+                                            &nbsp;
+                                            {averageRating}
+                                        </span>
+                                        <small className="text-white text-capitalize fs-6">
+                                            {subType}
+                                            {episodeCount}
+                                            {episodeLength}
+                                        </small>
+                                    </p>
+                                </div>
 
-                            {ratingRank !== undefined &&
-                                ratingRank !== null && (
-                                    <div className="col">
-                                        <div className="card text-bg-dark opacity-75">
-                                            <div className="card-header text-center">
-                                                <h6 className="m-0">
-                                                    <i className="bi bi-star-fill"></i>
-                                                    &nbsp; Rating Rank
-                                                </h6>
-                                            </div>
-                                            <div className="card-body text-center">
-                                                <p className="card-text fs-1">
-                                                    <b>{ratingRank}</b>
-                                                </p>
-                                            </div>
-                                        </div>
+                                <div className="mb-4">
+                                    <span className={ageRatingColor}>
+                                        {ageRating}
+                                    </span>{" "}
+                                    <span className="ms-2 text-white">
+                                        {ageRatingGuide}
+                                    </span>
+                                </div>
+
+                                <div className="mb-4">
+                                    <p className={`${styles.synopsis} fs-5`}>
+                                        {synopsis}
+                                    </p>
+                                </div>
+
+                                {/* <div className="mb-5">
+                                    <h3 className="text-warning">
+                                        Titles in different languages
+                                    </h3>
+                                    <ul className="list-group text-white-50">
+                                        {Object.entries(titles).map(
+                                            ([lang, title]) => (
+                                                <li
+                                                    style={{
+                                                        listStyleType: "none",
+                                                    }}
+                                                    key={lang}
+                                                >
+                                                    <strong>{lang}:</strong>{" "}
+                                                    &nbsp;&nbsp;{title}
+                                                </li>
+                                            )
+                                        )}
+                                    </ul>
+                                </div> */}
+
+                                {youtubeVideoId && (
+                                    <div className="ratio ratio-16x9">
+                                        <iframe
+                                            src={`https://www.youtube.com/embed/${youtubeVideoId}`}
+                                            title={title}
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowFullScreen
+                                        ></iframe>
                                     </div>
                                 )}
+                            </div>
+
+                            <div
+                                className="tab-pane fade"
+                                id="dashbord-tab-pane"
+                                role="tabpanel"
+                                aria-labelledby="dashbord-tab"
+                                tabIndex="0"
+                            >
+                                <div>
+                                    <div className="row row-cols-1 row-cols-md-1 row-cols-lg-2 g-4 mb-5">
+                                        {userCount !== undefined &&
+                                            userCount !== null && (
+                                                <div className="col">
+                                                    <div className="card text-bg-dark">
+                                                        <div className="card-header text-center">
+                                                            <h6 className="m-0">
+                                                                <i className="bi bi-people-fill"></i>
+                                                                &nbsp; Following
+                                                            </h6>
+                                                        </div>
+                                                        <div className="card-body text-center">
+                                                            <p className="card-text fs-1">
+                                                                <b>
+                                                                    {userCount}
+                                                                </b>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                        {favoritesCount !== undefined &&
+                                            favoritesCount !== null && (
+                                                <div className="col">
+                                                    <div className="card text-bg-dark">
+                                                        <div className="card-header text-center">
+                                                            <h6 className="m-0">
+                                                                <i className="bi bi-person-heart"></i>
+                                                                &nbsp; Favorite
+                                                            </h6>
+                                                        </div>
+                                                        <div className="card-body text-center">
+                                                            <p className="card-text fs-1">
+                                                                <b>
+                                                                    {
+                                                                        favoritesCount
+                                                                    }
+                                                                </b>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                        {popularityRank !== undefined &&
+                                            popularityRank !== null && (
+                                                <div className="col">
+                                                    <div className="card text-bg-dark">
+                                                        <div className="card-header text-center">
+                                                            <h6 className="m-0">
+                                                                <i className="bi bi-stars"></i>
+                                                                &nbsp;
+                                                                Popularity
+                                                                Ranking
+                                                            </h6>
+                                                        </div>
+                                                        <div className="card-body text-center">
+                                                            <p className="card-text fs-1">
+                                                                <b>
+                                                                    {
+                                                                        popularityRank
+                                                                    }
+                                                                </b>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                        {ratingRank !== undefined &&
+                                            ratingRank !== null && (
+                                                <div className="col">
+                                                    <div className="card text-bg-dark">
+                                                        <div className="card-header text-center">
+                                                            <h6 className="m-0">
+                                                                <i className="bi bi-star-fill"></i>
+                                                                &nbsp; Rating
+                                                                Rank
+                                                            </h6>
+                                                        </div>
+                                                        <div className="card-body text-center">
+                                                            <p className="card-text fs-1">
+                                                                <b>
+                                                                    {ratingRank}
+                                                                </b>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                    </div>
+
+                                    <RatingChart
+                                        ratingFrequencies={ratingFrequencies}
+                                    />
+                                </div>
+                            </div>
+
+                            <div
+                                className="tab-pane fade"
+                                id="franchise-tab-pane"
+                                role="tabpanel"
+                                aria-labelledby="franchise-tab"
+                                tabIndex="0"
+                            >
+                                {franchise.length !== 0 && (
+                                    <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mb-4">
+                                        {franchise.map((anime) => (
+                                            <div key={anime.id} className="col">
+                                                <Card
+                                                    anime={anime}
+                                                    franchise={true}
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </div>
-
-                        <RatingChart ratingFrequencies={ratingFrequencies} />
                     </div>
                 </div>
             </div>

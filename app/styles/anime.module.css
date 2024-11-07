@@ -18,6 +18,14 @@
     text-shadow: 2px 3px black;
 }
 
+.link_nav_information_anime {
+    color: #fff !important;
+}
+
+.link_nav_information_anime:hover {
+    color: #ccc !important;
+}
+
 @media screen and (min-width: 768px) {
     .div_anime_poster {
         position: fixed;
