@@ -1,0 +1,9 @@
+.my_footer {
+    background-image: url("/cover-image-gradiente.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.link_footer:hover {
+    color: #f6f6f6 !important;
+}

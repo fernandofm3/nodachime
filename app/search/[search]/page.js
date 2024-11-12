@@ -1,4 +1,3 @@
-import Header from "../../components/Header";
 import Card from "../../components/Card";
 import Pagination from "../../components/Pagination";
 import CoverImage from "../../components/CoverImage";
@@ -24,7 +23,6 @@ export default async function Search({ params, searchParams }) {
 
     return (
         <>
-            <Header />
             {animesSearch.length !== 0 && (
                 <>
                     <CoverImage anime={animesSearch[0]} />

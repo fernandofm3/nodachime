@@ -1,5 +1,4 @@
 import CoverImage from "../components/PosterImage";
-import Image from "next/image";
 import Link from "next/link";
 import styles from "../styles/card.module.css";
 
@@ -71,52 +70,72 @@ const Card = (props) => {
         <Link className="text-decoration-none" href={`/anime/${animeId}`}>
             <div className={`card h-100 text-bg-dark p-3 ${styles.my_card}`}>
                 <div className="row g-0">
-                    <div className="col-md-4">
+                    <div className={props.franchise ? "col-md-12" : "col-md-4"}>
                         <CoverImage anime={props.anime} />
-                    </div>
-                    <div className="col-md-8">
-                        <div className="card-body">
-                            <h5 className="card-title mb-3">{title} </h5>
 
-                            <div className="d-flex justify-content-between align-items-end">
-                                <p className="p-0 m-0">
-                                    <span className={averageRatingColor}>
-                                        <i className="bi bi-star-fill"></i>
-                                        &nbsp;
-                                        {averageRating}
-                                    </span>
-                                    <small className="text-white-50 text-capitalize">
-                                        &nbsp;&nbsp;{"|"}&nbsp;&nbsp;
-                                        {subType}
-                                        &nbsp;&nbsp;
-                                        {episodeCount}
+                        {props.franchise && (
+                            <>
+                                <h5 className="card-title mt-2 m-0">
+                                    {title}{" "}
+                                </h5>
+                                <small className="text-white-50 text-capitalize">
+                                    {subType}
+                                    &nbsp;&nbsp;
+                                    {episodeCount}
+                                </small>
+                                <br />
+                                <small className="text-white-50 text-capitalize">
+                                    {startDate}
+                                </small>
+                            </>
+                        )}
+                    </div>
+
+                    {props.franchise !== true && (
+                        <div className="col-md-8">
+                            <div className="card-body">
+                                <h5 className="card-title mb-3">{title} </h5>
+
+                                <div className="d-flex justify-content-between align-items-end">
+                                    <p className="p-0 m-0">
+                                        <span className={averageRatingColor}>
+                                            <i className="bi bi-star-fill"></i>
+                                            &nbsp;
+                                            {averageRating}
+                                        </span>
+                                        <small className="text-white-50 text-capitalize">
+                                            &nbsp;&nbsp;
+                                            {subType}
+                                            &nbsp;&nbsp;
+                                            {episodeCount}
+                                        </small>
+                                    </p>
+
+                                    <div>
+                                        <span className={ageRatingColor}>
+                                            {ageRating}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <hr />
+                                <p className="card-text">{synopsis}...</p>
+                                <p className="card-text">
+                                    <small className="text-white-50">
+                                        <span>
+                                            {startDate} {endDate}
+                                        </span>{" "}
+                                        &nbsp; | &nbsp;
+                                        <span>
+                                            <span className="text-white-50 text-capitalize">
+                                                {animeStatus}
+                                            </span>
+                                        </span>
                                     </small>
                                 </p>
-
-                                <div>
-                                    <span className={ageRatingColor}>
-                                        {ageRating}
-                                    </span>
-                                </div>
                             </div>
-
-                            <hr />
-                            <p className="card-text">{synopsis}...</p>
-                            <p className="card-text">
-                                <small className="text-white-50">
-                                    <span>
-                                        {startDate} {endDate}
-                                    </span>{" "}
-                                    &nbsp; | &nbsp;
-                                    <span>
-                                        <span className="text-white-50 text-capitalize">
-                                            {animeStatus}
-                                        </span>
-                                    </span>
-                                </small>
-                            </p>
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
         </Link>

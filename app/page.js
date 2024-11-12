@@ -1,6 +1,6 @@
-import Header from "./components/Header.js";
+import Footer from "./components/Footer.js";
 import Card from "./components/Card.js";
-import CoverImage from "./components/CoverImage";
+import Image from "next/image";
 import Link from "next/link";
 import styles from "./styles/home.module.css";
 
@@ -40,38 +40,58 @@ export default async function Home() {
 
     return (
         <>
-            <Header />
-            <CoverImage anime={animesTrendingNow[0]} />
+            <Image
+                className="w-100 object-fit-cover opacity-25"
+                src={"/cover-image.jpg"}
+                width={4400}
+                height={1048}
+                alt="Cover image."
+                priority={true}
+            />
 
             <div
                 className={`container position-relative pb-5 ${styles.div_main}`}
             >
                 <div
-                    className={`p-4 pt-5 pb-5 mb-5 ${styles.div_main_title_text}`}
+                    className={`p-4 pt-5 pb-5 mb-4 ${styles.div_main_title_text}`}
                 >
-                    <h1 className="mb-4">
-                        <span className="badge text-bg-primary">
-                            <i className="bi bi-rocket-takeoff-fill"></i> Anime
-                            Universe
-                        </span>
-                    </h1>
-                    <p className="fs-5 mb-4">
-                        Explore a vast world of incredible stories, thrilling
-                        adventures, and captivating characters. Here, you’ll
-                        find a special selection of the most popular anime of
-                        the moment, the top-rated shows by fans, and timeless
-                        classic favorites.
-                    </p>
-                    <p className="fs-5 m-0">
-                        <span className="text-white-50">Powered by the </span>
-                        <Link
-                            className="text-decoration-none"
-                            href="https://kitsu.docs.apiary.io/#"
-                            target="_blank"
-                        >
-                            Kitsu API
-                        </Link>
-                    </p>
+                    <div className="row">
+                        <div className="col-sm-3 col-md-2 mb-3">
+                            <div className="d-flex h-100 flex-column justify-content-center">
+                                <Image
+                                    className="img-fluid"
+                                    src="/nodachime-logo.png"
+                                    width={1469}
+                                    height={1339}
+                                    alt="Image logo."
+                                />
+                            </div>
+                        </div>
+                        <div className="col">
+                            <div className="d-flex h-100 flex-column justify-content-center">
+                                <p className="fs-5 mb-4">
+                                    Explore a vast world of incredible stories,
+                                    thrilling adventures, and captivating
+                                    characters. Here, you’ll find a special
+                                    selection of the most popular anime of the
+                                    moment, the top-rated shows by fans, and
+                                    timeless classic favorites.
+                                </p>
+                                <p className="fs-5 m-0">
+                                    <span className="text-white-50">
+                                        Powered by the{" "}
+                                    </span>
+                                    <Link
+                                        className="text-decoration-none"
+                                        href="https://kitsu.docs.apiary.io/#"
+                                        target="_blank"
+                                    >
+                                        Kitsu API
+                                    </Link>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div className="mb-5 ">
                     <h2 className="fs-1 mb-4">
@@ -103,7 +123,7 @@ export default async function Home() {
                     </div>
                     <Link
                         href="sort/popularityRank"
-                        className="btn btn-outline-warning w-100"
+                        className="btn btn-outline-danger w-100"
                     >
                         See More...
                     </Link>
@@ -124,7 +144,7 @@ export default async function Home() {
                     </div>
                     <Link
                         href="sort/ratingRank"
-                        className="btn btn-outline-warning w-100"
+                        className="btn btn-outline-danger w-100"
                     >
                         See More...
                     </Link>
@@ -145,12 +165,13 @@ export default async function Home() {
                     </div>
                     <Link
                         href="/sort/popularityRank?filter=futures"
-                        className="btn btn-outline-warning w-100"
+                        className="btn btn-outline-danger w-100"
                     >
                         See More...
                     </Link>
                 </div>
             </div>
+            <Footer />
         </>
     );
 }
