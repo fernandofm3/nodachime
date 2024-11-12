@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Loading from "./Loading";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -36,11 +37,6 @@ const Header = () => {
 
                 setCategories(sortedCategories);
                 setFilteredCategories(sortedCategories); // Inicialmente mostra todas as categorias
-
-                // setTimeout(() => {
-                //     setIsLoading(false);
-                // }, 1000);
-
                 setIsLoading(false);
             } catch (error) {
                 console.error("Erro ao buscar categorias:", error);
@@ -70,8 +66,13 @@ const Header = () => {
                 data-bs-theme="dark"
             >
                 <div className="container-fluid">
-                    <Link className="navbar-brand" href="/">
-                        <i className="bi bi-rocket-takeoff-fill"></i>
+                    <Link className="navbar-brand p-0 pt-2" href="/">
+                        <Image
+                            src="/nodachime-image.png"
+                            width={150}
+                            height={45}
+                            alt="Logo."
+                        />
                     </Link>
                     <button
                         className="navbar-toggler text-light"

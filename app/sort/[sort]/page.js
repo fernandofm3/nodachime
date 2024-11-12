@@ -1,4 +1,3 @@
-import Header from "../../components/Header";
 import Card from "../../components/Card";
 import Pagination from "../../components/Pagination";
 import CoverImage from "../../components/CoverImage";
@@ -76,7 +75,6 @@ export default async function Sort({ params, searchParams }) {
 
     return (
         <>
-            <Header />
             {animesSort.length !== 0 && (
                 <>
                     <CoverImage anime={animesSort[0]} />

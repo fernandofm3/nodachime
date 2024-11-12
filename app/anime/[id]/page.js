@@ -1,4 +1,3 @@
-import Header from "../../components/Header";
 import CoverImage from "../../components/CoverImage";
 import PosterImage from "../../components/PosterImage";
 import RatingChart from "../../components/RatingChart";
@@ -55,17 +54,22 @@ const fetchFranchise = async (animeId) => {
                 const { data } = await animeResponse.json();
 
                 return data;
-
-                // return {
-                //     title: data.attributes.canonicalTitle,
-                // };
             }
             return null;
         })
     );
 
     // Remove valores nulos (que podem ser mangás ou tipos não desejados)
-    return franchiseDetails.filter(Boolean);
+    const validFranchiseDetails = franchiseDetails.filter(Boolean);
+
+    // Ordena o array pelo campo startDate (mais antigos primeiro)
+    validFranchiseDetails.sort((a, b) => {
+        const dateA = a.attributes.startDate || "";
+        const dateB = b.attributes.startDate || "";
+        return dateA.localeCompare(dateB);
+    });
+
+    return validFranchiseDetails;
 };
 
 //######################################################################################
@@ -184,7 +188,6 @@ export default async function AnimeDetails({ params }) {
 
     return (
         <>
-            <Header />
             <CoverImage anime={details} />
 
             <div
@@ -221,7 +224,7 @@ export default async function AnimeDetails({ params }) {
                     </div>
                     <div className="col-md-8">
                         <ul
-                            className="nav nav-underline mb-4"
+                            className="nav nav-underline d-flex justify-content-start mb-4"
                             id="myTab"
                             role="tablist"
                         >
@@ -281,44 +284,6 @@ export default async function AnimeDetails({ params }) {
                                     {title}
                                 </h1>
 
-                                <div className="mb-3">
-                                    {/* <h3 className="text-warning">
-                                        Titles in different languages
-                                    </h3> */}
-                                    <ul className="list-group text-white-50">
-                                        {Object.entries(titles).map(
-                                            ([lang, title]) => (
-                                                <li
-                                                    style={{
-                                                        listStyleType: "none",
-                                                    }}
-                                                    key={lang}
-                                                >
-                                                    <strong>{lang}:</strong>{" "}
-                                                    &nbsp;&nbsp;{title}
-                                                </li>
-                                            )
-                                        )}
-                                    </ul>
-                                </div>
-
-                                {genres.length > 0 && (
-                                    <div className="mb-3">
-                                        {/* <h3 className="mb-3">Genres</h3> */}
-                                        {genres.length > 0 &&
-                                            genres.map((genre) => {
-                                                return (
-                                                    <span
-                                                        className="badge text-bg-secondary me-2 mb-2"
-                                                        key={genre.id}
-                                                    >
-                                                        {genre.attributes.name}
-                                                    </span>
-                                                );
-                                            })}
-                                    </div>
-                                )}
-
                                 <div className="d-flex justify-content-between align-items-end mb-3">
                                     <p className="p-0 m-0">
                                         <span className={averageRatingColor}>
@@ -349,10 +314,10 @@ export default async function AnimeDetails({ params }) {
                                     </p>
                                 </div>
 
-                                {/* <div className="mb-5">
-                                    <h3 className="text-warning">
+                                <div className="mb-5">
+                                    <h4 className="text-warning">
                                         Titles in different languages
-                                    </h3>
+                                    </h4>
                                     <ul className="list-group text-white-50">
                                         {Object.entries(titles).map(
                                             ([lang, title]) => (
@@ -368,7 +333,23 @@ export default async function AnimeDetails({ params }) {
                                             )
                                         )}
                                     </ul>
-                                </div> */}
+                                </div>
+
+                                {genres.length > 0 && (
+                                    <div className="mb-2">
+                                        {genres.length > 0 &&
+                                            genres.map((genre) => {
+                                                return (
+                                                    <span
+                                                        className="badge text-bg-secondary me-2 mb-2 fs-6"
+                                                        key={genre.id}
+                                                    >
+                                                        {genre.attributes.name}
+                                                    </span>
+                                                );
+                                            })}
+                                    </div>
+                                )}
 
                                 {youtubeVideoId && (
                                     <div className="ratio ratio-16x9">
@@ -390,6 +371,9 @@ export default async function AnimeDetails({ params }) {
                                 tabIndex="0"
                             >
                                 <div>
+                                    <h1 className={`${styles.h1_title} mb-4`}>
+                                        {title}
+                                    </h1>
                                     <div className="row row-cols-1 row-cols-md-1 row-cols-lg-2 g-4 mb-5">
                                         {userCount !== undefined &&
                                             userCount !== null && (
@@ -496,7 +480,10 @@ export default async function AnimeDetails({ params }) {
                                 aria-labelledby="franchise-tab"
                                 tabIndex="0"
                             >
-                                {franchise.length !== 0 && (
+                                <h1 className={`${styles.h1_title} mb-4`}>
+                                    {title}
+                                </h1>
+                                {franchise.length !== 0 ? (
                                     <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mb-4">
                                         {franchise.map((anime) => (
                                             <div key={anime.id} className="col">
@@ -506,6 +493,19 @@ export default async function AnimeDetails({ params }) {
                                                 />
                                             </div>
                                         ))}
+                                    </div>
+                                ) : (
+                                    <div
+                                        className="w-100 container"
+                                        style={{ height: "100vh" }}
+                                    >
+                                        <div
+                                            className="alert alert-light fs-5"
+                                            role="alert"
+                                        >
+                                            <i className="bi bi-info-circle"></i>
+                                            &nbsp; No results found!
+                                        </div>
                                     </div>
                                 )}
                             </div>

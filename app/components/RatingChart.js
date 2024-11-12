@@ -57,18 +57,6 @@ const RatingChart = ({ ratingFrequencies }) => {
                 callbacks: { label: (context) => `Users: ${context.raw}` },
             },
         },
-        // scales: {
-        //     x: {
-        //         display: true,
-        //         title: { display: true, text: "Rating (1 to 10)" },
-        //         font: { size: 16 },
-        //     },
-        //     y: {
-        //         beginAtZero: true,
-        //         title: { display: true, text: "Number of Users" },
-        //         ticks: { stepSize: 1 },
-        //     },
-        // },
     };
 
     return (
